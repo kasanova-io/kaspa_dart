@@ -7,6 +7,7 @@ import 'package:pointycastle/digests/blake2b.dart';
 import '../../utils.dart';
 import '../bip340/bip340.dart' as schnorr;
 import '../kaspa.dart';
+import 'src/schnorr_aux.dart';
 
 const kTransactionHashDomain = 'TransactionHash';
 const kTransactionIdDomain = 'TransactionID';
@@ -248,15 +249,6 @@ Uint8List calculateSignatureHashSchnorr({
   );
 }
 
-Uint8List _genAux([int bytes = 32]) {
-  final random = Random.secure();
-  final aux = Uint8List(bytes);
-  for (int i = 0; i < bytes; ++i) {
-    aux[i] = random.nextInt(0xFF);
-  }
-  return aux;
-}
-
 String signSchnorrHex({
   required String privateKey,
   required String hash,
@@ -283,7 +275,7 @@ Uint8List signSchnorr({
   final signatureHex = signSchnorrHex(
     privateKey: bytesToHex(privateKey),
     hash: bytesToHex(hash),
-    aux: bytesToHex(_genAux()),
+    aux: bytesToHex(schnorrAux(Random.secure())),
   );
 
   return hexToBytes(signatureHex);
